@@ -98,7 +98,6 @@ seams = vl.unary_union([
     L((872, 338), (878, 362), (882, 386), (883, 410), (882, 445), (880, 478), (878, 510), (877, 540), w=1.8),
 ])
 handles = [P((371, 351), (423, 354), (422, 362), (372, 359)), P((623, 365), (674, 368), (673, 376), (624, 373))]
-tail_side_b = P((110, 396), (150, 366), (162, 370), (122, 400))
 rear_corner = P((104, 444), (119, 454), (143, 509), (134, 517), (105, 474))
 
 for s in (1, -1):
@@ -112,12 +111,13 @@ for s in (1, -1):
     for h in handles:
         vl.patch(b_trim, h.buffer(1.3 / PPM), m, 0.0062, grey)
         vl.panel(b_body, h, m, 0.011, paint, chamfer=0.004)
-    vl.patch(b_trim, L((114, 398), (156, 368), w=8).intersection(sil), m, 0.0068, black)
-    vl.patch(b_lights, L((115, 397), (155, 369), w=3.2).intersection(sil), m, 0.0098, led_red)
     wrap = body.corner_map(s, 45, rear=True)
     tail = [(0.30, 1.092), (0.61, 1.092), (0.77, 0.978), (0.975, 0.855)]
     vl.patch(b_trim, vl.stroke(tail, 0.040), wrap, 0.0070, black, grid=0.02)
-    vl.patch(b_lights, vl.stroke(tail, 0.014), wrap, 0.0105, led_red, grid=0.015)
+    vl.patch(b_lights, vl.stroke(tail, 0.022), wrap, 0.0105, led_red, grid=0.015)
+    blade = [(0.850, 0.935), (0.775, 0.862), (0.610, 0.838)]
+    vl.patch(b_trim, vl.stroke(blade, 0.040), wrap, 0.0074, black, grid=0.02)
+    vl.patch(b_lights, vl.stroke(blade, 0.012), wrap, 0.0109, led_red, grid=0.015)
     vl.patch(b_trim, rear_corner.intersection(sil), m, 0.0066, black)
 
     # door mirror
@@ -125,7 +125,8 @@ for s in (1, -1):
     y_m = u_m - LEN / 2
     vl.cylinder(b_trim, (s * (body.w(u_m, 1.04) - 0.03), y_m, 1.045), (s * 1.02, y_m + 0.04, 1.095), 0.024,
                 black)
-    vl.ellipsoid(b_trim, (s * 1.065, y_m + 0.05, 1.125), (0.095, 0.135, 0.068), black, 16, 32)
+    vl.ellipsoid(b_trim, (s * 1.065, y_m + 0.05, 1.125), (0.095, 0.135, 0.068), paint, 16, 32)
+    vl.ellipsoid(b_lights, (s * 1.070, y_m - 0.080, 1.128), (0.078, 0.012, 0.011), led_white, 8, 24)
     vl.ellipsoid(b_glass, (s * 1.065, y_m + 0.115, 1.122), (0.070, 0.078, 0.046), glass, 10, 20)
 
 # ----------------------------------------------------------------------- glazing seen from above
@@ -148,8 +149,13 @@ def lid_shape(u0, u1, extra, nose_dip=0.0, tail_dip=0.0, half=None):
 
 vl.patch(b_trim, lid_shape(1.28, 2.10, 0.020, nose_dip=0.085), tm, 0.0064, black)
 vl.patch(b_glass, lid_shape(1.29, 2.09, 0.014, nose_dip=0.083), tm, 0.0100, glass)
-vl.patch(b_trim, lid_shape(3.92, 4.34, -0.004, tail_dip=0.037), tm, 0.0064, black)
-vl.patch(b_glass, lid_shape(3.93, 4.33, -0.010, tail_dip=0.035), tm, 0.0100, glass)
+vl.patch(b_glass, lid_shape(2.18, 3.55, -0.020), tm, 0.0100, glass)
+vl.patch(b_trim, lid_shape(3.82, 4.39, 0.030, tail_dip=0.040), tm, 0.0064, black)
+vl.patch(b_glass, lid_shape(3.87, 4.36, 0.008, tail_dip=0.037), tm, 0.0100, glass)
+# rear roof spoiler: white cap over a gloss black lip
+z_sp = body.top_z(3.82, 0)
+vl.rounded_box(b_trim, (0, 3.90 - LEN / 2, z_sp - 0.012), (1.02, 0.24, 0.022), black, bevel=0.010)
+vl.rounded_box(b_body, (0, 3.86 - LEN / 2, z_sp + 0.006), (0.96, 0.18, 0.018), paint, bevel=0.008)
 # hood shut lines
 for s in (1, -1):
     vl.patch(b_trim, vl.stroke([(0.34, s * 0.50), (0.70, s * 0.66), (1.17, s * 0.70)], 0.007), tm, 0.0058, grey)
@@ -201,8 +207,8 @@ def rpatch(builder, geom, off, mat, grid=0.025):
     vl.patch(builder, geom, rm, off, mat, grid)
 
 
-rpatch(b_trim, vl.stroke([(-0.46, 1.092), (0.46, 1.092)], 0.040), 0.0074, black)
-rpatch(b_lights, vl.stroke([(-0.46, 1.092), (0.46, 1.092)], 0.014), 0.0110, led_red)
+rpatch(b_trim, vl.stroke([(-0.46, 1.092), (0.46, 1.092)], 0.048), 0.0074, black)
+rpatch(b_lights, vl.stroke([(-0.46, 1.092), (0.46, 1.092)], 0.022), 0.0110, led_red)
 rpatch(b_trim, vl.stroke([(-0.62, 1.030), (-0.56, 0.730), (0.56, 0.730), (0.62, 1.030)], 0.008), 0.0055, grey)
 rpatch(b_trim, vl.rounded_rect(-0.13, 0.672, 0.13, 0.692, 0.008), 0.007, matte)
 valance = vl.poly([(-0.83, 0.545), (-0.57, 0.525), (-0.46, 0.475), (0.46, 0.475), (0.57, 0.525), (0.83, 0.545),
